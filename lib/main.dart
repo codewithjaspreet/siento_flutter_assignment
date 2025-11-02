@@ -6,6 +6,7 @@ import 'features/chat/presentation/bloc/chat_bloc.dart';
 import 'features/chat/data/repositories/chat_repository.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const MyApp());
 }
 

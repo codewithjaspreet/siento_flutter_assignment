@@ -17,12 +17,8 @@ class SendTextMessage extends ChatEvent {
 }
 
 class SendVoiceMessage extends ChatEvent {
-  final String audioFilePath;
-
-  const SendVoiceMessage(this.audioFilePath);
-
-  @override
-  List<Object?> get props => [audioFilePath];
+  final String recognizedText;
+  const SendVoiceMessage(this.recognizedText);
 }
 
 class PlayAIResponse extends ChatEvent {
@@ -36,4 +32,46 @@ class PlayAIResponse extends ChatEvent {
 
 class StopAIResponse extends ChatEvent {
   const StopAIResponse();
+}
+
+class ToggleTheme extends ChatEvent {
+  const ToggleTheme();
+}
+
+class ToggleHistoryView extends ChatEvent {
+  const ToggleHistoryView();
+}
+
+class LoadChatHistory extends ChatEvent {
+  const LoadChatHistory();
+}
+
+class ClearChatHistory extends ChatEvent {
+  const ClearChatHistory();
+}
+
+class DeleteChatMessage extends ChatEvent {
+  final String messageId;
+
+  const DeleteChatMessage(this.messageId);
+
+  @override
+  List<Object?> get props => [messageId];
+}
+
+class SaveChatHistory extends ChatEvent {
+  const SaveChatHistory();
+}
+class PauseAIResponse extends ChatEvent {
+  const PauseAIResponse();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class ResumeAIResponse extends ChatEvent {
+  const ResumeAIResponse();
+
+  @override
+  List<Object?> get props => [];
 }

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:record/record.dart';
-import 'package:permission_handler/permission_handler.dart';
-
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/audio_utilities.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 class VoiceRecorderButton extends StatefulWidget {
-  final Function(String audioPath) onRecordingComplete;
+  final Function(String) onSpeechRecognized;
+  final bool isDisabled;
+  final ColorScheme colorScheme;
 
   const VoiceRecorderButton({
     Key? key,
-    required this.onRecordingComplete,
+    required this.onSpeechRecognized,
+    required this.colorScheme,
+    this.isDisabled = false,
   }) : super(key: key);
 
   @override
@@ -19,167 +19,157 @@ class VoiceRecorderButton extends StatefulWidget {
 
 class _VoiceRecorderButtonState extends State<VoiceRecorderButton>
     with SingleTickerProviderStateMixin {
-  final AudioRecorder _audioRecorder = AudioRecorder();
-  bool _isRecording = false;
-  late AnimationController _animationController;
+  bool _isListening = false;
+  late stt.SpeechToText _speech;
+  String _recognizedText = '';
+  late AnimationController _pulseController;
+  late Animation<double> _pulseAnimation;
 
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
+    _speech = stt.SpeechToText();
+    _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    _audioRecorder.dispose();
-    super.dispose();
-  }
-
-  Future<void> _toggleRecording() async {
-    if (_isRecording) {
-      await _stopRecording();
-    } else {
-      await _handlePermissionAndStart();
-    }
-  }
-
-  /// ✅ Handles permission before starting recording
-  Future<void> _handlePermissionAndStart() async {
-    final status = await Permission.microphone.status;
-
-    if (status.isGranted) {
-      await _startRecording();
-      return;
-    }
-
-    if (status.isDenied) {
-      final newStatus = await Permission.microphone.request();
-
-      if (newStatus.isGranted) {
-        await _startRecording();
-        return;
-      } else if (newStatus.isPermanentlyDenied) {
-        _showPermissionDialog();
-        return;
-      } else {
-        _showSnack('Microphone permission denied');
-        return;
-      }
-    }
-
-    if (status.isPermanentlyDenied) {
-      _showPermissionDialog();
-    }
-  }
-
-  Future<void> _startRecording() async {
-    try {
-      final path = await AudioUtils.getAudioFilePath();
-
-      await _audioRecorder.start(
-        const RecordConfig(
-          encoder: AudioEncoder.aacLc,
-          bitRate: 128000,
-          sampleRate: 44100,
-        ),
-        path: path,
-      );
-
-      setState(() => _isRecording = true);
-    } catch (e) {
-      _showSnack('Failed to start recording: $e');
-    }
-  }
-
-  Future<void> _stopRecording() async {
-    try {
-      final path = await _audioRecorder.stop();
-      setState(() => _isRecording = false);
-
-      if (path != null) {
-        widget.onRecordingComplete(path);
-      }
-    } catch (e) {
-      _showSnack('Failed to stop recording: $e');
-    }
-  }
-
-  void _showSnack(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  void _showPermissionDialog() {
-    if (!mounted) return;
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Microphone Permission Required'),
-        content: const Text(
-          'To record audio, please enable microphone permission from settings.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              openAppSettings();
-              Navigator.of(context).pop();
-            },
-            child: const Text('Open Settings'),
-          ),
-        ],
+      duration: const Duration(milliseconds: 1500),
+    );
+    _pulseAnimation = Tween<double>(begin: 1.0, end: 1.2).animate(
+      CurvedAnimation(
+        parent: _pulseController,
+        curve: Curves.easeInOut,
       ),
     );
   }
 
   @override
+  void dispose() {
+    _speech.stop();
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleMicTap() async {
+    if (widget.isDisabled) return;
+
+    if (_isListening) {
+      await _speech.stop();
+      _pulseController.stop();
+      _pulseController.reset();
+      setState(() => _isListening = false);
+
+      if (_recognizedText.trim().isNotEmpty) {
+        widget.onSpeechRecognized(_recognizedText.trim());
+      }
+      return;
+    }
+
+    bool available = await _speech.initialize(
+      onError: (err) => debugPrint('Speech error: $err'),
+      onStatus: (status) => debugPrint('Status: $status'),
+    );
+
+    if (!available) return;
+
+    setState(() {
+      _isListening = true;
+      _recognizedText = '';
+    });
+    _pulseController.repeat(reverse: true);
+
+    _speech.listen(
+      listenFor: const Duration(seconds: 60),
+      pauseFor: const Duration(seconds: 2),
+      partialResults: true,
+      cancelOnError: false,
+      listenMode: stt.ListenMode.dictation,
+      localeId: 'en-IN',
+      onResult: (result) {
+        if (result.recognizedWords.isNotEmpty) {
+          setState(() => _recognizedText = result.recognizedWords);
+        }
+
+        if (result.finalResult && result.recognizedWords.trim().isNotEmpty) {
+          _speech.stop();
+          _pulseController.stop();
+          _pulseController.reset();
+          setState(() => _isListening = false);
+          widget.onSpeechRecognized(result.recognizedWords.trim());
+        }
+      },
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final colorScheme = widget.colorScheme;
+
     return GestureDetector(
-      onTap: _toggleRecording,
-      child: AnimatedBuilder(
-        animation: _animationController,
-        builder: (context, child) {
-          return Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: _isRecording
-                  ? AppTheme.secondaryColor.withOpacity(0.2)
-                  : AppTheme.surfaceColor,
-              border: Border.all(
-                color: _isRecording
-                    ? AppTheme.secondaryColor
-                    : AppTheme.textSecondaryColor,
-                width: _isRecording ? 3 : 2,
-              ),
-              boxShadow: _isRecording
-                  ? [
-                BoxShadow(
-                  color: AppTheme.secondaryColor
-                      .withOpacity(_animationController.value * 0.5),
-                  blurRadius: 20,
-                  spreadRadius: 5,
+      onTap: _handleMicTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_isListening)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                _recognizedText.isEmpty ? "Listening..." : _recognizedText,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colorScheme.onSurface.withOpacity(0.8),
+                  fontSize: 14,
+                  fontStyle: FontStyle.italic,
                 ),
-              ]
-                  : null,
+              ),
             ),
-            child: Icon(
-              _isRecording ? Icons.stop : Icons.mic,
-              color: _isRecording
-                  ? AppTheme.secondaryColor
-                  : AppTheme.textPrimaryColor,
-              size: 28,
+          AnimatedBuilder(
+            animation: _pulseAnimation,
+            builder: (context, child) {
+              return Transform.scale(
+                scale: _isListening ? _pulseAnimation.value : 1.0,
+                child: Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: _isListening
+                          ? [Colors.red.shade400, Colors.red.shade600]
+                          : [colorScheme.primary, colorScheme.secondary],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: (_isListening
+                            ? Colors.red.shade400
+                            : colorScheme.primary)
+                            .withOpacity(0.4),
+                        blurRadius: 18,
+                        spreadRadius: 1,
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    _isListening ? Icons.stop : Icons.mic,
+                    color: Colors.white,
+                    size: 32,
+                  ),
+                ),
+              );
+            },
+          ),
+          if (!_isListening)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                'Tap to speak',
+                style: TextStyle(
+                  color: colorScheme.onSurface.withOpacity(0.6),
+                  fontSize: 12,
+                ),
+              ),
             ),
-          );
-        },
+        ],
       ),
     );
   }

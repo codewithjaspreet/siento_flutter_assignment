@@ -1,20 +1,14 @@
-class ApiConstants {
-  /// 🌐 Base URL for your backend Whisper API
+
+
+  class ApiConstants {
   static const String baseUrl = 'https://ezhum7gbaw.ap-south-1.awsapprunner.com';
 
-  /// 🎙️ Voice transcription endpoint
   static const String transcribeEndpoint = '/api/v1/voice/transcribe';
 
-  /// 🧩 Default transcription model
-  /// Options: voxtral, whisper, distil-whisper
-  static const String defaultTranscriptionModel = 'whisper';
-
-  /// 🔑 Standard headers for API calls
-  static Map<String, String> get headers => {
+  static const Map<String, String> headers = {
     'Content-Type': 'application/json',
+    'Accept': 'application/json',
   };
 
-  /// ⏱️ Timeout configurations (in milliseconds)
-  static const int connectionTimeout = 30000; // 30 seconds
-  static const int receiveTimeout = 30000; // 30 seconds
+  static const int connectionTimeout = 60000; // 60 seconds
 }

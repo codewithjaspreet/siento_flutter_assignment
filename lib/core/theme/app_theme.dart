@@ -1,53 +1,132 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const Color primaryColor = Color(0xFF6C5CE7);
-  static const Color secondaryColor = Color(0xFF00B894);
-  static const Color backgroundColor = Color(0xFF0F0F0F);
-  static const Color surfaceColor = Color(0xFF1A1A1A);
-  static const Color userMessageColor = Color(0xFF6C5CE7);
-  static const Color aiMessageColor = Color(0xFF2D2D2D);
-  static const Color textPrimaryColor = Color(0xFFFFFFFF);
-  static const Color textSecondaryColor = Color(0xFFB0B0B0);
+  static const Color primaryBlue = Color(0xFF2196F3);
+  static const Color secondaryBlue = Color(0xFF1976D2);
+  static const Color accentBlue = Color(0xFF64B5F6);
+
+  static const Color darkBackground = Color(0xFF000000);
+  static const Color darkSurface = Color(0xFF121212);
+  static const Color darkCard = Color(0xFF1E1E1E);
+
+  static const Color lightBackground = Color(0xFFFFFFFF);
+  static const Color lightSurface = Color(0xFFF5F5F5);
+  static const Color lightCard = Color(0xFFFFFFFF);
+
+  static const Color textPrimary = Color(0xFFFFFFFF);
+  static const Color textSecondary = Color(0xFFB0B0B0);
+  static const Color textLight = Color(0xFF000000);
 
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      primaryColor: primaryColor,
-      scaffoldBackgroundColor: backgroundColor,
+      primaryColor: primaryBlue,
+      scaffoldBackgroundColor: darkBackground,
       colorScheme: const ColorScheme.dark(
-        primary: primaryColor,
-        secondary: secondaryColor,
-        surface: surfaceColor,
-        background: backgroundColor,
+        primary: primaryBlue,
+        secondary: secondaryBlue,
+        surface: darkSurface,
+        background: darkBackground,
+        onPrimary: textPrimary,
+        onSecondary: textPrimary,
+        onSurface: textPrimary,
+        onBackground: textPrimary,
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: surfaceColor,
+        backgroundColor: darkSurface,
         elevation: 0,
-        centerTitle: true,
+        centerTitle: false,
         titleTextStyle: TextStyle(
-          color: textPrimaryColor,
+          color: textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.w600,
+          letterSpacing: 0.5,
+        ),
+        iconTheme: IconThemeData(color: primaryBlue),
+      ),
+      cardTheme: CardThemeData(
+        color: darkCard,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
         ),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: surfaceColor,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(24),
-          borderSide: BorderSide.none,
-        ),
-        hintStyle: const TextStyle(color: textSecondaryColor),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      ),
-      iconTheme: const IconThemeData(color: textPrimaryColor),
+      iconTheme: const IconThemeData(color: primaryBlue),
       textTheme: const TextTheme(
-        bodyLarge: TextStyle(color: textPrimaryColor),
-        bodyMedium: TextStyle(color: textPrimaryColor),
-        bodySmall: TextStyle(color: textSecondaryColor),
+        bodyLarge: TextStyle(color: textPrimary, fontSize: 15),
+        bodyMedium: TextStyle(color: textPrimary, fontSize: 14),
+        bodySmall: TextStyle(color: textSecondary, fontSize: 13),
       ),
+    );
+  }
+
+  static ThemeData get lightTheme {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      primaryColor: primaryBlue,
+      scaffoldBackgroundColor: lightBackground,
+      colorScheme: const ColorScheme.light(
+        primary: primaryBlue,
+        secondary: secondaryBlue,
+        surface: lightSurface,
+        background: lightBackground,
+        onPrimary: textPrimary,
+        onSecondary: textPrimary,
+        onSurface: textLight,
+        onBackground: textLight,
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: lightSurface,
+        elevation: 0,
+        centerTitle: false,
+        titleTextStyle: TextStyle(
+          color: textLight,
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.5,
+        ),
+        iconTheme: IconThemeData(color: primaryBlue),
+      ),
+      cardTheme: CardThemeData(
+        color: lightCard,
+        elevation: 2,
+        shadowColor: Colors.black.withOpacity(0.1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+      ),
+      iconTheme: const IconThemeData(color: primaryBlue),
+      textTheme: const TextTheme(
+        bodyLarge: TextStyle(color: textLight, fontSize: 15),
+        bodyMedium: TextStyle(color: textLight, fontSize: 14),
+        bodySmall: TextStyle(color: Colors.black54, fontSize: 13),
+      ),
+    );
+  }
+
+  static ColorScheme getColorScheme(bool isDarkMode) {
+    return isDarkMode
+        ? const ColorScheme.dark(
+      primary: primaryBlue,
+      secondary: secondaryBlue,
+      surface: darkSurface,
+      background: darkBackground,
+      onPrimary: textPrimary,
+      onSecondary: textPrimary,
+      onSurface: textPrimary,
+      onBackground: textPrimary,
+    )
+        : const ColorScheme.light(
+      primary: primaryBlue,
+      secondary: secondaryBlue,
+      surface: lightSurface,
+      background: lightBackground,
+      onPrimary: textPrimary,
+      onSecondary: textPrimary,
+      onSurface: textLight,
+      onBackground: textLight,
     );
   }
 }

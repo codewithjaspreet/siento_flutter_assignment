@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_theme.dart';
 
 class EmptyStateWidget extends StatelessWidget {
-  const EmptyStateWidget({Key? key}) : super(key: key);
+  final ColorScheme colorScheme;
+
+  const EmptyStateWidget({
+    Key? key,
+    required this.colorScheme,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -11,42 +15,41 @@ class EmptyStateWidget extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 120,
-            height: 120,
+            padding: const EdgeInsets.all(32),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 colors: [
-                  AppTheme.primaryColor.withOpacity(0.3),
-                  AppTheme.secondaryColor.withOpacity(0.3),
+                  colorScheme.primary.withOpacity(0.2),
+                  colorScheme.secondary.withOpacity(0.1),
                 ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
             ),
-            child: const Icon(
-              Icons.chat_bubble_outline,
-              size: 60,
-              color: AppTheme.textPrimaryColor,
+            child: Icon(
+              Icons.mic_none,
+              size: 64,
+              color: colorScheme.primary,
             ),
           ),
-          const SizedBox(height: 24),
-          const Text(
+          const SizedBox(height: 32),
+          Text(
             'Start a conversation',
             style: TextStyle(
-              color: AppTheme.textPrimaryColor,
               fontSize: 24,
               fontWeight: FontWeight.w600,
+              color: colorScheme.onSurface,
+              letterSpacing: 0.5,
             ),
           ),
           const SizedBox(height: 12),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 48),
-            child: Text(
-              'Type a message or use voice input to chat with AI',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppTheme.textSecondaryColor,
-                fontSize: 16,
-              ),
+          Text(
+            'Tap the microphone to begin',
+            style: TextStyle(
+              fontSize: 16,
+              color: colorScheme.onSurface.withOpacity(0.6),
+              letterSpacing: 0.3,
             ),
           ),
         ],

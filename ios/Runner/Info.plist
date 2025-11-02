@@ -45,5 +45,16 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+
+	<!-- ✅ Permission strings -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app requires access to your microphone to record voice messages.</string>
+
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>This app needs speech recognition permission to convert your voice to text.</string>
+
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>This app needs access to save recorded files.</string>
+
 </dict>
 </plist>

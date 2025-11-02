@@ -9,7 +9,31 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.8
+
+  # State Management
+  flutter_bloc:
+  bloc:
+  equatable:
+
+  # Network
+  http: ^1.1.0
+  dio: ^5.4.0
+
+  # Audio
+  audioplayers: ^5.2.1
+  permission_handler: ^11.1.0
+
+  # UI
+  flutter_chat_bubble: ^2.0.2
+  lottie: ^2.7.0
+
+  # Utils
+  path_provider: ^2.1.1
+  uuid: ^4.2.1
+
+  flutter_tts: ^4.0.2
+  record: ^6.1.2
+
 
 dev_dependencies:
   flutter_test:

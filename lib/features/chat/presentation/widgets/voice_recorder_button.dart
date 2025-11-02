@@ -113,7 +113,6 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// ✅ Show dialog when permission permanently denied
   void _showPermissionDialog() {
     if (!mounted) return;
     showDialog(

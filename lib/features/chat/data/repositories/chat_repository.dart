@@ -9,7 +9,7 @@ class ChatRepository {
   ChatRepository({http.Client? client}) : _client = client ?? http.Client();
 
   Future<String> sendMessageToGemini(String userMessage) async {
-    const String apiKey = "AIzaSyAkKM8B_DmFVwJjnDeqQI7X0nrPxoqR5eg";
+    const String apiKey = "YOUR_GEMINI_API_KEY";
     const String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 
     final response = await _client.post(

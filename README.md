@@ -17,7 +17,8 @@ A Flutter-based voice assistant that converts speech to text, gets AI responses 
 
 - 🎤 Real-time speech recognition
 - 🤖 AI-powered responses via Gemini API
-- 🔊 Text-to-speech with pause/resume controls
+- 🔊 Auto-play AI voice messages with TTS
+- ⏯️ Pause/resume/stop controls for audio playback
 - 💾 Persistent chat history
 - 🌓 Dark/Light theme toggle
 - 📱 Responsive Material 3 UI
@@ -72,9 +73,8 @@ uuid: ^4.2.1
 
 1. Tap the **microphone button** to start speaking
 2. Tap again to **stop** and process your speech
-3. AI responds with text and **speaks automatically**
-4. Use **pause/resume/stop** buttons to control audio playback
-5. View chat **history** and toggle **themes** from the top bar
+3. AI responds with text and **auto-plays voice message**
+4. View chat **history** and toggle **themes** from the top bar
 
 ---
 
